@@ -168,7 +168,7 @@ dialog p { margin: 0 0 var(--s5); }
     </svg>
     <div>
       <h1>Tuần Lộc Lén Lút</h1>
-      <p class="lead">Chọn tối đa 5 người bạn muốn tặng quà và sắp xếp theo thứ tự ưu tiên (đừng chọn chính mình nhé!). Hệ thống sẽ ghép cặp để mỗi người đều tặng và nhận 1 món quà, cố gắng đáp ứng lựa chọn của mọi người nhiều nhất có thể. Mỗi người chỉ được tối đa 5 người khác chọn. Bạn chỉ có thể gửi lựa chọn <strong>một lần duy nhất</strong>, nên hãy kiểm tra kỹ trước khi nộp nhé!</p>
+      <p class="lead">Chọn tối đa 5 người bạn muốn tặng quà và sắp xếp theo thứ tự ưu tiên (đừng chọn chính mình nhé!). Hệ thống sẽ ghép cặp để mỗi người đều tặng và nhận 1 món quà, cố gắng đáp ứng lựa chọn của mọi người nhiều nhất có thể. Mỗi người chỉ được tối đa 8 người khác chọn. Bạn chỉ có thể gửi lựa chọn <strong>một lần duy nhất</strong>, nên hãy kiểm tra kỹ trước khi nộp nhé!</p>
       <div class="progress"><span id="progress-text">Đang tải danh sách…</span><span class="bar" aria-hidden="true"><i id="progress-bar"></i></span></div>
     </div>
   </div>
@@ -190,7 +190,7 @@ dialog p { margin: 0 0 var(--s5); }
       </div>
       <div class="a-slots">
         <h2>Thứ tự ưu tiên của bạn</h2>
-        <p class="hint">Chạm vào tên để thêm hoặc bỏ chọn. Ai được đủ 5 người chọn rồi sẽ không còn xuất hiện trong danh sách.</p>
+        <p class="hint">Chạm vào tên để thêm hoặc bỏ chọn. Ai được đủ 8 người chọn rồi sẽ không còn xuất hiện trong danh sách.</p>
         <ol id="slots" class="slots"></ol>
       </div>
       <div class="a-price">
@@ -259,7 +259,7 @@ dialog p { margin: 0 0 var(--s5); }
 
 <script>
 // Dán URL Web App của Apps Script vào đây. Để trống thì trang chạy chế độ thử, dữ liệu chỉ nằm trong trình duyệt này.
-const API_URL = 'https://script.google.com/macros/s/AKfycbzsjhIGNlGoS5EVq9KN_idJZzLTzQyWqvZOgP6rowwjJ543dr6LYaPsu00bnBA3rEGYqg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwQzKIYLNj-zQ4MU6YBW4Y3BsJaah2d0Uiv1bdqf4xqBjFcg70GHM7VmERShl2sWAvKig/exec';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
