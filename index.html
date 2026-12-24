@@ -55,8 +55,9 @@ h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.08; letter-spacing: -
 
 .banner { border: 1px solid var(--red); background: var(--paper-2); border-radius: var(--r); padding: var(--s3) var(--s4); margin: var(--s5) 0 0; font-size: 0.9375rem; display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 
-.pick { display: grid; gap: var(--s5) var(--s6); grid-template-columns: 1fr; padding-block: var(--s6); }
-@media (min-width: 900px) { .pick { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.pick { display: grid; gap: var(--s5) var(--s6); grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "slots" "price" "send"; padding-block: var(--s6); }
+.a-code { grid-area: code; } .a-slots { grid-area: slots; } .a-price { grid-area: price; } .a-send { grid-area: send; }
+@media (min-width: 900px) { .pick { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "code slots" "price slots" ". send"; align-items: start; } }
 h2 { font-size: 1.125rem; line-height: 1.3; margin: 0 0 var(--s2); font-weight: 600; }
 .hint { margin: 0 0 var(--s3); color: var(--ink-2); font-size: 0.9375rem; max-width: 56ch; }
 label { display: block; font-weight: 500; margin-bottom: var(--s2); }
@@ -86,6 +87,26 @@ select:invalid, select.blank { color: var(--ink-2); }
 .ic[hidden] { display: block; visibility: hidden; }
 .err { color: var(--red-press); font-weight: 500; min-height: 1.6em; margin: 0 0 var(--s2); }
 
+.price-out { margin: 0 0 var(--s2); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.price-out.idle { color: var(--ink-2); font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.6; }
+.range { --lo: 0; --hi: 1; --b0: 0; --b1: 1; position: relative; height: 44px; }
+.rail { position: absolute; left: 14px; right: 14px; top: 19px; height: 6px; border-radius: 3px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rail i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.band { left: calc(var(--b0) * 100%); width: calc((var(--b1) - var(--b0)) * 100%); background: oklch(0.8 0.05 160); }
+.fill { left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); background: var(--pine); }
+.range input { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; background: none; appearance: none; -webkit-appearance: none; pointer-events: none; }
+.range input::-webkit-slider-runnable-track { height: 44px; background: none; }
+.range input::-moz-range-track { height: 44px; background: none; }
+.range input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; pointer-events: auto; width: 28px; height: 28px; margin-top: 8px; border-radius: 50%; background: var(--red); border: 3px solid var(--card); box-shadow: 0 1px 3px oklch(0.25 0.04 160 / .4); cursor: grab; }
+.range input::-moz-range-thumb { box-sizing: border-box; pointer-events: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--red); border: 3px solid var(--card); box-shadow: 0 1px 3px oklch(0.25 0.04 160 / .4); cursor: grab; }
+.range input:focus-visible { outline: none; }
+.range input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ink); outline-offset: 2px; }
+.range input:focus-visible::-moz-range-thumb { outline: 3px solid var(--ink); outline-offset: 2px; }
+.range input:active::-webkit-slider-thumb { cursor: grabbing; }
+.ends { display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--ink-2); margin: var(--s1) 0 var(--s3); }
+.note { border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: var(--s5); margin-bottom: var(--s5); }
+.note p { margin: 0; }
+.note .price-out { margin-bottom: var(--s2); }
 .done { border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: var(--s5); max-width: 560px; margin-block: var(--s6); }
 .done .code { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.01em; margin: var(--s3) 0; overflow-wrap: anywhere; }
 
@@ -171,6 +192,20 @@ dialog p { margin: 0 0 var(--s5); }
         <h2>Thứ tự ưu tiên của bạn</h2>
         <p class="hint">Chạm vào tên để thêm hoặc bỏ chọn. Ai được đủ 5 người chọn rồi sẽ không còn xuất hiện trong danh sách.</p>
         <ol id="slots" class="slots"></ol>
+      </div>
+      <div class="a-price">
+        <h2 id="price-title">Khoảng giá bạn định chi</h2>
+        <p class="hint">Kéo hai đầu để chọn giá nha!. Giá càng cao thì khoảng chọn càng rộng.</p>
+        <p id="price-out" class="price-out idle" aria-live="polite"></p>
+        <div id="range" class="range" role="group" aria-labelledby="price-title">
+          <div class="rail"><i class="band"></i><i class="fill"></i></div>
+          <input id="price-lo" type="range" aria-label="Giá thấp nhất">
+          <input id="price-hi" type="range" aria-label="Giá cao nhất">
+        </div>
+        <div class="ends"><span id="end-min"></span><span id="end-max"></span></div>
+        <p id="price-width" class="hint"></p>
+      </div>
+      <div class="a-send">
         <p id="err" class="err" role="alert"></p>
         <button id="send" class="btn main" type="button">Gửi lựa chọn</button>
       </div>
@@ -186,6 +221,11 @@ dialog p { margin: 0 0 var(--s5); }
   </section>
 
   <section id="view-result" class="result" role="tabpanel" aria-labelledby="tab-result" hidden>
+    <div id="price-note" class="note" hidden>
+      <h2>Mức giá gợi ý cho món quà</h2>
+      <p id="note-range" class="price-out"></p>
+      <p id="note-n" class="hint"></p>
+    </div>
     <form id="lookup" novalidate>
       <div>
         <label for="lookup-code">Mã bí mật</label>
@@ -219,7 +259,7 @@ dialog p { margin: 0 0 var(--s5); }
 
 <script>
 // Dán URL Web App của Apps Script vào đây. Để trống thì trang chạy chế độ thử, dữ liệu chỉ nằm trong trình duyệt này.
-const API_URL = 'https://script.google.com/macros/s/AKfycbzeQwY71GMH2zrnG_SMjqMY3sSDc2uWj-HZ5O3MOPwjALlHUbivzzsjg5yTa2vRAzooIw/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzsjhIGNlGoS5EVq9KN_idJZzLTzQyWqvZOgP6rowwjJ543dr6LYaPsu00bnBA3rEGYqg/exec';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -230,8 +270,11 @@ const el = (tag, props = {}, ...kids) => {
 const X_ICON = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const WORDS = ['thong','tuyet','nen','chuong','sao','tuanloc','banh','lanh','gau','tho','cam','que','keo','nho','sang','am','lua','bien','nui','suoi','hoa','la','may','gio','trang','nang','mua','cay','da','bep','den'];
 
-let S = { phase: 'mở', available: [], total: 0, submitted: 0, maxPick: 5, cap: 5 };
+// Khớp với PRICE trong Code.gs. Khi có máy chủ, trang dùng số máy chủ gửi về.
+const PRICE0 = { min: 50000, max: 350000, step: 10000, ratio: 2 / 3 };
+let S = { phase: 'mở', available: [], total: 0, submitted: 0, maxPick: 5, cap: 5, price: PRICE0, priceAvg: null };
 let picked = [];
+let price = { lo: 160000, hi: 240000 }, priceTouched = false;
 
 /* ---------- API ---------- */
 const DEMO_NAMES = ['Minh Anh','Hoàng Nam','Thu Hà','Đức Anh','Lan Phương','Quốc Bảo','Ngọc Linh','Gia Huy','Khánh Vy'];
@@ -241,13 +284,15 @@ const demo = {
   state() {
     const subs = this.load(), n = {};
     subs.forEach(s => s.choices.forEach(c => n[c] = (n[c] || 0) + 1));
-    return { phase: 'mở', total: DEMO_NAMES.length, submitted: subs.length, maxPick: 5, cap: 5,
+    const v = subs.filter(s => s.price), m = k => Math.round(v.reduce((a, s) => a + s.price[k], 0) / v.length / PRICE0.step) * PRICE0.step;
+    return { phase: 'mở', total: DEMO_NAMES.length, submitted: subs.length, maxPick: 5, cap: 5, price: PRICE0,
+      priceAvg: v.length ? { n: v.length, lo: m('lo'), hi: m('hi') } : null,
       available: DEMO_NAMES.filter(x => (n[x] || 0) < 5).map(x => ({ name: x, left: 5 - (n[x] || 0) })) };
   },
-  submit({ code, choices }) {
+  submit({ code, choices, price }) {
     const subs = this.load();
     if (subs.some(s => s.code === code.toLowerCase().trim())) return { error: 'code_taken' };
-    subs.push({ code: code.toLowerCase().trim(), choices }); this.save(subs); return { ok: true };
+    subs.push({ code: code.toLowerCase().trim(), choices, price }); this.save(subs); return { ok: true };
   },
   lookup({ code }) {
     const s = this.load().find(x => x.code === code.toLowerCase().trim());
@@ -309,8 +354,48 @@ function renderSlots() {
   }));
 }
 
+const vnd = n => n.toLocaleString('vi-VN') + 'đ';
+const span = (lo, hi) => lo === hi ? vnd(lo) : `${vnd(lo)} – ${vnd(hi)}`;
+// Giá thấp nhất được chọn khi giá cao là hi, và giá cao nhất được chọn khi giá thấp là lo.
+const floorFor = hi => Math.max(S.price.min, Math.ceil(hi * S.price.ratio / S.price.step - 1e-6) * S.price.step);
+const ceilFor = lo => Math.min(S.price.max, Math.floor(lo / S.price.ratio / S.price.step + 1e-6) * S.price.step);
+
+function renderPrice() {
+  const P = S.price, lo = $('price-lo'), hi = $('price-hi'), f = v => (v - P.min) / (P.max - P.min);
+  [lo, hi].forEach(i => { i.min = P.min; i.max = P.max; i.step = P.step; });
+  lo.value = price.lo; hi.value = price.hi;
+  lo.setAttribute('aria-valuetext', vnd(price.lo)); hi.setAttribute('aria-valuetext', vnd(price.hi));
+  const box = $('range').style;
+  box.setProperty('--lo', f(price.lo)); box.setProperty('--hi', f(price.hi));
+  box.setProperty('--b0', f(floorFor(price.hi))); box.setProperty('--b1', f(price.hi));
+  lo.style.zIndex = price.lo > (P.min + P.max) / 2 ? 3 : 1; hi.style.zIndex = 2;
+  $('end-min').textContent = vnd(P.min); $('end-max').textContent = vnd(P.max);
+  const out = $('price-out');
+  out.textContent = priceTouched ? span(price.lo, price.hi) : 'Bạn chưa chọn. Kéo hai đầu để chọn khoảng giá.';
+  out.classList.toggle('idle', !priceTouched);
+  const room = price.hi - floorFor(price.hi);
+  $('price-width').textContent = room > 0 ? `Ở mức giá này, khoảng chọn rộng nhất là ${vnd(room)}.` : 'Ở mức giá này chỉ chọn được đúng một mức.';
+}
+
+// Kéo đầu nào thì đầu kia bị đẩy theo, nên không bao giờ kẹt.
+function onPrice(which) {
+  const v = Number($(which === 'lo' ? 'price-lo' : 'price-hi').value);
+  if (which === 'lo') { price.lo = v; price.hi = Math.min(Math.max(price.hi, v), ceilFor(v)); }
+  else { price.hi = v; price.lo = Math.max(Math.min(price.lo, v), floorFor(v)); }
+  priceTouched = true; $('err').textContent = '';
+  renderPrice();
+}
+
+function renderPriceNote() {
+  const a = S.priceAvg;
+  $('price-note').hidden = !a;
+  if (!a) return;
+  $('note-range').textContent = span(a.lo, a.hi);
+  $('note-n').textContent = `Trung bình khoảng giá của ${a.n} người tham gia. Mua trong khoảng này là vừa với mặt bằng chung.`;
+}
+
 function renderAll() {
-  renderProgress(); renderSlots();
+  renderProgress(); renderSlots(); renderPrice(); renderPriceNote();
   const open = S.phase === 'mở', sent = !$('pick-done').hidden;
   $('pick-form').hidden = !open || sent;
   $('pick-closed').hidden = open || sent;
@@ -328,7 +413,7 @@ function fullNotice(names) {
 async function check() {
   const next = await api('state');
   const dropped = picked.filter(p => p && !next.available.some(a => a.name === p));
-  S = next;
+  S = { ...next, price: next.price || PRICE0 };
   if (dropped.length) { picked = picked.map(p => dropped.includes(p) ? '' : p); fullNotice(dropped); }
   renderAll();
   return dropped;
@@ -350,6 +435,7 @@ const ERRORS = {
   complete: 'Đủ số bài nộp rồi, không nhận thêm.',
   choices: 'Danh sách chọn không hợp lệ. Tải lại trang rồi chọn lại.',
   need_more: 'Bạn cần chọn đủ số người quy định. Tải lại trang rồi chọn thêm.',
+  price: 'Khoảng giá không hợp lệ. Tải lại trang rồi chọn lại.',
 };
 
 function showDone(code) {
@@ -364,9 +450,10 @@ async function send() {
   if (code.length < 6) { err.textContent = ERRORS.code_short; $('code').focus(); return; }
   const avail = S.available.length, need = avail >= S.maxPick ? S.maxPick : Math.max(1, avail - 1);
   if (choices.length < need) { err.textContent = `Bạn cần chọn đủ ${need} người.`; return; }
+  if (!priceTouched) { err.textContent = 'Hãy kéo thanh để chọn khoảng giá bạn định chi.'; return; }
   btn.disabled = true; btn.textContent = 'Đang gửi…'; err.textContent = '';
   try {
-    const r = await api('submit', { code, choices });
+    const r = await api('submit', { code, choices, price });
     if (r.ok) {
       try { localStorage.setItem('gx_code', code); localStorage.setItem('gx_done', '1'); } catch {}
       showDone(code);
@@ -428,6 +515,8 @@ $('tab-result').onclick = () => setTab('result');
 $('code-new').onclick = () => { $('code').value = newCode(); };
 $('code-copy').onclick = ev => copy($('code').value, ev.target);
 $('done-copy').onclick = ev => copy($('done-code').textContent, ev.target);
+$('price-lo').addEventListener('input', () => onPrice('lo'));
+$('price-hi').addEventListener('input', () => onPrice('hi'));
 $('send').onclick = send;
 $('full-ok').onclick = () => $('full-dialog').close();
 
@@ -443,6 +532,7 @@ if (saved && sent) {
   }).catch(() => showDone(saved));
 }
 setTab('pick');
+renderPrice();
 refresh();
 setInterval(() => { if (!document.hidden && !$('pick-form').hidden) check().catch(() => {}); }, 20000);
 </script>
